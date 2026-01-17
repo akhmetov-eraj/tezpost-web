@@ -1,7 +1,20 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    remotePatterns: [
+      {
+        protocol: "http",
+        hostname: "api.tezpost.ru",
+        pathname: "/storage/**",
+      },
+      {
+        protocol: "https",
+        hostname: "api.tezpost.ru",
+        pathname: "/storage/**",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
