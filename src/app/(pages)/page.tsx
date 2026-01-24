@@ -223,7 +223,7 @@ export default function Home() {
 
   return (
     <div className="space-y-10">
-      <section className="p-6 md:p-10">
+      <section className="pt-4">
         <div className="mx-auto w-full max-w-6xl space-y-10">
           <BannersCarousel />
 
@@ -262,13 +262,16 @@ export default function Home() {
               </div>
 
               {trackedProduct && (
-                <Card className="p-6">
-                  <div className="flex items-start gap-4">
-                    <div className="h-16 w-16 shrink-0 rounded-lg border bg-muted flex items-center justify-center">
-                      <span className="text-xl">📦</span>
-                    </div>
+                <Card className="overflow-hidden p-0">
+                  <div className="w-full border-b bg-muted">
+                    <img
+                      src="/icons/package.svg"
+                      alt="package"
+                      className="h-28 w-full object-contain py-4"
+                    />
+                  </div>
 
-                    <div className="min-w-0 flex-1">
+                  <div className="p-6">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="text-xs text-muted-foreground">Трек-код</div>
@@ -286,7 +289,10 @@ export default function Home() {
                             }}
                             disabled={!displayTrackCode || displayTrackCode === "—"}
                           >
-                            Copy
+                            <span className="flex items-center gap-2">
+                              <img src="/icons/copy-01-bulk-rounded.svg" alt="copy" width={16} height={16} />
+                              Copy
+                            </span>
                           </Button>
                           <Button
                             type="button"
@@ -302,22 +308,47 @@ export default function Home() {
 
                       <div className="mt-4">
                         <div className="text-xs text-muted-foreground">Статус заказа</div>
-                        <div className="mt-2 grid gap-2 sm:grid-cols-5">
+                        <div className="mt-3 flex items-center justify-between gap-2">
                           {steps.map((s, idx) => {
                             const state = idx < statusIndex ? "done" : idx === statusIndex ? "active" : "todo";
+                            const circleClass =
+                              state === "active"
+                                ? "border-orange-500 bg-orange-500/10 shadow-sm shadow-orange-500/20"
+                                : state === "done"
+                                  ? "border-orange-500/50 bg-orange-500/5"
+                                  : "border-border/50 bg-muted/30";
+
+                            const labelClass =
+                              state === "active"
+                                ? "text-orange-600 font-semibold"
+                                : state === "done"
+                                  ? "text-foreground/80"
+                                  : "text-muted-foreground";
+
                             return (
-                              <div
-                                key={s}
-                                className={
-                                  state === "active"
-                                    ? "rounded-lg border bg-accent px-3 py-2"
-                                    : state === "done"
-                                      ? "rounded-lg border px-3 py-2 opacity-80"
-                                      : "rounded-lg border px-3 py-2 opacity-50"
-                                }
-                              >
-                                <div className="text-xs text-muted-foreground">{idx + 1}</div>
-                                <div className="text-sm font-medium">{s}</div>
+                              <div key={s} className="flex items-center">
+                                <div className="flex flex-col items-center gap-2">
+                                  <div className={`flex h-11 w-11 items-center justify-center rounded-full border ${circleClass}`}
+                                  >
+                                    <img
+                                      src={`/icons/${idx + 1}.svg`}
+                                      alt={s}
+                                      width={22}
+                                      height={22}
+                                    />
+                                  </div>
+                                  <div className={`text-xs font-medium ${labelClass}`}>{s}</div>
+                                </div>
+
+                                {idx < steps.length - 1 ? (
+                                  <div
+                                    className={
+                                      idx < statusIndex
+                                        ? "mx-2 h-0.5 w-8 bg-orange-500/50"
+                                        : "mx-2 h-0.5 w-8 bg-border/50"
+                                    }
+                                  />
+                                ) : null}
                               </div>
                             );
                           })}
@@ -326,31 +357,48 @@ export default function Home() {
 
                       <div className="mt-4 grid gap-3 sm:grid-cols-2">
                         <div className="rounded-lg border p-3">
-                          <div className="text-xs text-muted-foreground">Приблизительный размер</div>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <img src="/icons/dimensions.svg" alt="size" width={16} height={16} />
+                            Приблизительный размер
+                          </div>
                           <div className="text-sm font-medium">{approxSize}</div>
                         </div>
                         <div className="rounded-lg border p-3">
-                          <div className="text-xs text-muted-foreground">Приблизительный вес</div>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <img src="/icons/weight-scale.svg" alt="weight" width={16} height={16} />
+                            Приблизительный вес
+                          </div>
                           <div className="text-sm font-medium">{approxWeight}</div>
                         </div>
                         <div className="rounded-lg border p-3">
-                          <div className="text-xs text-muted-foreground">Статус (текст)</div>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <img src="/icons/package.svg" alt="status" width={16} height={16} />
+                            Статус (текст)
+                          </div>
                           <div className="text-sm font-medium">{statusMeta.text || "—"}</div>
                         </div>
                         <div className="rounded-lg border p-3">
-                          <div className="text-xs text-muted-foreground">Откуда</div>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <img src="/icons/where.svg" alt="from" width={16} height={16} />
+                            Откуда
+                          </div>
                           <div className="text-sm font-medium">{origin}</div>
                         </div>
                         <div className="rounded-lg border p-3">
-                          <div className="text-xs text-muted-foreground">Тип доставки</div>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <img src="/icons/delivery.svg" alt="delivery" width={16} height={16} />
+                            Тип доставки
+                          </div>
                           <div className="text-sm font-medium">{deliveryType}</div>
                         </div>
                         <div className="rounded-lg border p-3">
-                          <div className="text-xs text-muted-foreground">Дата</div>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <img src="/icons/delivery-time.svg" alt="date" width={16} height={16} />
+                            Дата
+                          </div>
                           <div className="text-sm font-medium">{displayDate}</div>
                         </div>
                       </div>
-                    </div>
                   </div>
                 </Card>
               )}
