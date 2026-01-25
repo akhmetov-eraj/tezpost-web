@@ -12,7 +12,7 @@ import { ClientNavMain } from "@/components/client-nav-main";
 import { TeamSwitcher } from "@/components/team-switcher";
 import { NavUser } from "@/components/nav-user";
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function ClientAppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>

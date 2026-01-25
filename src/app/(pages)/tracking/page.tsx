@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { Suspense } from "react";
 
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
@@ -27,7 +28,7 @@ function upsertRecent(list: string[], code: string) {
   return next.slice(0, 5);
 }
 
-export default function TrackingPage() {
+function TrackingPage() {
   const t = useT();
   const searchParams = useSearchParams();
   const initialCode = (searchParams.get("code") ?? "").trim();
@@ -148,93 +149,103 @@ export default function TrackingPage() {
               {recent.map((c) => (
                 <Button key={c} type="button" variant="secondary" size="sm" onClick={() => {
                   setCode(c);
-                void handleSearch(c);
-              }}>
-                {c}
-              </Button>
-            ))}
-          </div>
-        ) : null}
-      </Card>
-
-      {isLoading ? (
-        <Card className="p-6">
-          <div className="text-sm text-muted-foreground">{t.common.loading}</div>
-        </Card>
-      ) : notFound ? (
-        <Card className="p-6">
-          <div className="text-base font-semibold">{t.tracking.notFoundTitle}</div>
-          <div className="mt-2 text-sm text-muted-foreground">{t.tracking.notFoundHint}</div>
-          <div className="mt-4">
-            <Button asChild>
-              <Link href="/operators">{t.common.help}</Link>
-            </Button>
-          </div>
-        </Card>
-      ) : code.trim() ? (
-        <div className="grid gap-6">
-          <Card className="p-6">
-            <div className="flex flex-col gap-1">
-              <div className="text-sm text-muted-foreground">{t.tracking.currentStatus}</div>
-              <div className="text-xl font-semibold">{t.statuses[status]}</div>
-            </div>
-
-            <div className="mt-5 grid gap-2 md:grid-cols-5">
-              {statusOrder.map((s, idx) => {
-                const state = idx < activeIndex ? "done" : idx === activeIndex ? "active" : "todo";
-                return (
-                  <div
-                    key={s}
-                    className={
-                      state === "active"
-                        ? "rounded-lg border bg-accent px-3 py-2"
-                        : state === "done"
-                          ? "rounded-lg border px-3 py-2 opacity-80"
-                          : "rounded-lg border px-3 py-2 opacity-50"
-                    }
-                  >
-                    <div className="text-xs text-muted-foreground">{idx + 1}</div>
-                    <div className="text-sm font-medium">{t.statuses[s]}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-
-          <Card className="p-6">
-            <div className="text-base font-semibold">{t.tracking.history}</div>
-            <div className="mt-4 grid gap-3">
-              {events.map((e) => (
-                <div key={`${e.at}-${e.location}`} className="rounded-lg border p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-sm font-medium">{e.location}</div>
-                    <div className="text-xs text-muted-foreground">{e.at}</div>
-                  </div>
-                  <div className="mt-1 text-sm text-muted-foreground">{e.text}</div>
-                </div>
+                  void handleSearch(c);
+                }}>
+                  {c}
+                </Button>
               ))}
             </div>
-          </Card>
+          ) : null}
+        </Card>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-sm text-muted-foreground">
-              Если есть вопросы — операторы помогут онлайн.
+        {isLoading ? (
+          <Card className="p-6">
+            <div className="text-sm text-muted-foreground">{t.common.loading}</div>
+          </Card>
+        ) : notFound ? (
+          <Card className="p-6">
+            <div className="text-base font-semibold">{t.tracking.notFoundTitle}</div>
+            <div className="mt-2 text-sm text-muted-foreground">{t.tracking.notFoundHint}</div>
+            <div className="mt-4">
+              <Button asChild>
+                <Link href="/operators">{t.common.help}</Link>
+              </Button>
             </div>
-            <Button asChild>
-              <Link href="/operators">{t.common.help}</Link>
+          </Card>
+        ) : code.trim() ? (
+          <div className="grid gap-6">
+            <Card className="p-6">
+              <div className="flex flex-col gap-1">
+                <div className="text-sm text-muted-foreground">{t.tracking.currentStatus}</div>
+                <div className="text-xl font-semibold">{t.statuses[status]}</div>
+              </div>
+
+              <div className="mt-5 grid gap-2 md:grid-cols-5">
+                {statusOrder.map((s, idx) => {
+                  const state = idx < activeIndex ? "done" : idx === activeIndex ? "active" : "todo";
+                  return (
+                    <div
+                      key={s}
+                      className={
+                        state === "active"
+                          ? "rounded-lg border bg-accent px-3 py-2"
+                          : state === "done"
+                            ? "rounded-lg border px-3 py-2 opacity-80"
+                            : "rounded-lg border px-3 py-2 opacity-50"
+                      }
+                    >
+                      <div className="text-xs text-muted-foreground">{idx + 1}</div>
+                      <div className="text-sm font-medium">{t.statuses[s]}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+
+            <Card className="p-6">
+              <div className="text-base font-semibold">{t.tracking.history}</div>
+              <div className="mt-4 grid gap-3">
+                {events.map((e) => (
+                  <div key={`${e.at}-${e.location}`} className="rounded-lg border p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-sm font-medium">{e.location}</div>
+                      <div className="text-xs text-muted-foreground">{e.at}</div>
+                    </div>
+                    <div className="mt-1 text-sm text-muted-foreground">{e.text}</div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-sm text-muted-foreground">
+                Если есть вопросы — операторы помогут онлайн.
+              </div>
+              <Button asChild>
+                <Link href="/operators">{t.common.help}</Link>
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="md:hidden">
+          <div className="sticky bottom-3">
+            <Button className="w-full" type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+              {t.tracking.enterNewCode}
             </Button>
           </div>
         </div>
-      ) : null}
-
-      <div className="md:hidden">
-        <div className="sticky bottom-3">
-          <Button className="w-full" type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-            {t.tracking.enterNewCode}
-          </Button>
-        </div>
-      </div>
       </div>
     </div>
   );
 }
+
+function TrackingPageWrapper() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black text-white p-4">Загрузка...</div>}>
+      <TrackingPage />
+    </Suspense>
+  );
+}
+
+export default TrackingPageWrapper;

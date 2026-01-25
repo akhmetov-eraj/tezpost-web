@@ -4,9 +4,7 @@ import "../styles/globals.css";
 import { Providers } from "../providers";
 import { ThemeProvider } from "../providers/theme-provider";
 import { LanguageProvider } from "../providers/language-provider";
-import { SiteHeader } from "./_components/site-header";
-import { ConditionalFooter } from "./_components/conditional-footer";
-import { Toaster } from "@/shared/ui/sonner";
+import { LayoutWrapper } from "./_components/layout-wrapper";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,14 +34,7 @@ export default function RootLayout({
         <Providers>
           <ThemeProvider>
             <LanguageProvider>
-              <div className="min-h-dvh bg-background text-foreground">
-                <SiteHeader />
-                <main className="w-full">
-                  {children}
-                </main>
-                <ConditionalFooter />
-              </div>
-              <Toaster />
+              <LayoutWrapper>{children}</LayoutWrapper>
             </LanguageProvider>
           </ThemeProvider>
         </Providers>

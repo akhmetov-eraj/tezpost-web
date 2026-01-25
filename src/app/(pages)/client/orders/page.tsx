@@ -11,6 +11,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Card } from "@/shared/ui/card";
 import { useT } from "@/shared/i18n/react";
+import { useSidebar } from "@/shared/ui/sidebar";
 
 type ViewMode = "grid" | "table";
 
@@ -19,28 +20,48 @@ export default function ClientOrdersPage() {
   const [tokenReady, setTokenReady] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [viewMode, setViewMode] = React.useState<ViewMode>("grid");
-  const [filtersOpen, setFiltersOpen] = React.useState(false);
   const [sortingOpen, setSortingOpen] = React.useState(false);
-  const [selectedFilters, setSelectedFilters] = React.useState<{
-    status?: string;
-    deliveryType?: string;
-    dateRange?: string;
-  }>({});
   const [sortBy, setSortBy] = React.useState<'date' | 'weight' | 'track'>('date');
   const [sortOrder, setSortOrder] = React.useState<'asc' | 'desc'>('desc');
+  const [showFilters, setShowFilters] = React.useState(false);
+  const [filters, setFilters] = React.useState({
+    status: "",
+    deliveryType: "",
+    dateRange: ""
+  });
+  const { state, toggleSidebar } = useSidebar();
   const t = useT();
+
+  const toggleFilters = () => {
+    const newShowFilters = !showFilters;
+    setShowFilters(newShowFilters);
+    
+    // Make sidebar compact when filters are shown, expand when hidden
+    if (newShowFilters && state === "expanded") {
+      toggleSidebar(); // Collapse sidebar
+    } else if (!newShowFilters && state === "collapsed") {
+      toggleSidebar(); // Expand sidebar
+    }
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      status: "",
+      deliveryType: "",
+      dateRange: ""
+    });
+  };
 
   React.useEffect(() => {
     setToken(getClientToken());
     setTokenReady(true);
   }, []);
 
-  // Close dropdowns when clicking outside
+  // Close dropdown when clicking outside
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Element;
-      if (!target.closest('.filters-dropdown') && !target.closest('.sort-dropdown')) {
-        setFiltersOpen(false);
+      if (!target.closest('.sort-dropdown')) {
         setSortingOpen(false);
       }
     };
@@ -74,23 +95,23 @@ export default function ClientOrdersPage() {
     }
     
     // Apply filters
-    if (selectedFilters.status) {
+    if (filters.status) {
       filtered = filtered.filter(order => 
-        (order?.status || "").toLowerCase() === selectedFilters.status?.toLowerCase()
+        (order?.status || "").toLowerCase() === filters.status?.toLowerCase()
       );
     }
     
-    if (selectedFilters.deliveryType) {
+    if (filters.deliveryType) {
       filtered = filtered.filter(order => 
-        (order?.delivery_type || "").toLowerCase().includes(selectedFilters.deliveryType?.toLowerCase())
+        (order?.delivery_type || "").toLowerCase().includes(filters.deliveryType?.toLowerCase())
       );
     }
     
-    if (selectedFilters.dateRange) {
+    if (filters.dateRange) {
       const now = new Date();
       const filterDate = new Date();
       
-      switch (selectedFilters.dateRange) {
+      switch (filters.dateRange) {
         case 'today':
           filterDate.setHours(0, 0, 0, 0);
           break;
@@ -137,7 +158,7 @@ export default function ClientOrdersPage() {
     });
     
     return filtered;
-  }, [data, searchQuery, selectedFilters, sortBy, sortOrder]);
+  }, [data, searchQuery, filters, sortBy, sortOrder]);
 
   const OrderCard = ({ order }: { order: any }) => {
     const id = order?.id ?? Math.random();
@@ -258,9 +279,90 @@ export default function ClientOrdersPage() {
     </div>
   );
 
+  const FilterPanel = () => (
+    <Card className="bg-sidebar border-sidebar-border text-sidebar-foreground p-6 h-fit sticky top-4">
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-lg font-semibold">{t.common.filters}</h3>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={toggleFilters}
+          className="text-sidebar-foreground hover:bg-sidebar-accent p-1"
+        >
+          <X className="w-5 h-5" />
+        </Button>
+      </div>
+      
+      <div className="space-y-4">
+        <div>
+          <label className="text-sm font-medium mb-2 block">Статус</label>
+          <select
+            value={filters.status}
+            onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
+            className="w-full bg-sidebar border-sidebar-border text-sidebar-foreground rounded px-3 py-2 text-sm"
+          >
+            <option value="">Все статусы</option>
+            <option value="pending">Ожидает</option>
+            <option value="processing">В обработке</option>
+            <option value="shipped">Отправлен</option>
+            <option value="delivered">Доставлен</option>
+            <option value="cancelled">Отменен</option>
+          </select>
+        </div>
+        
+        <div>
+          <label className="text-sm font-medium mb-2 block">Тип доставки</label>
+          <select
+            value={filters.deliveryType}
+            onChange={(e) => setFilters(prev => ({ ...prev, deliveryType: e.target.value }))}
+            className="w-full bg-sidebar border-sidebar-border text-sidebar-foreground rounded px-3 py-2 text-sm"
+          >
+            <option value="">Все типы</option>
+            <option value="courier">Курьер</option>
+            <option value="pickup">Самовывоз</option>
+            <option value="post">Почта</option>
+          </select>
+        </div>
+        
+        <div>
+          <label className="text-sm font-medium mb-2 block">Период</label>
+          <select
+            value={filters.dateRange}
+            onChange={(e) => setFilters(prev => ({ ...prev, dateRange: e.target.value }))}
+            className="w-full bg-sidebar border-sidebar-border text-sidebar-foreground rounded px-3 py-2 text-sm"
+          >
+            <option value="">Все время</option>
+            <option value="today">Сегодня</option>
+            <option value="week">Последняя неделя</option>
+            <option value="month">Последний месяц</option>
+            <option value="year">Последний год</option>
+          </select>
+        </div>
+        
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={clearFilters}
+          className="w-full text-sidebar-foreground border-sidebar-border hover:bg-sidebar-accent"
+        >
+          Сбросить фильтры
+        </Button>
+      </div>
+    </Card>
+  );
+
   return (
     <div className="min-h-screen text-sidebar-foreground">
-      <div className="space-y-4">
+      <div className={`${showFilters ? 'flex' : ''} ${!showFilters ? 'max-w-4xl mx-auto' : ''} p-4 gap-6`}>
+        {/* Filter Panel - shown on the left when filters are active */}
+        {showFilters && (
+          <div className="w-80 flex-shrink-0">
+            <FilterPanel />
+          </div>
+        )}
+        
+        {/* Main Content */}
+        <div className={`${showFilters ? 'flex-1' : ''} ${!showFilters ? 'space-y-4' : 'space-y-4'}`}>
         {/* Search, Filters and View Toggle */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 max-w-md">
@@ -279,111 +381,21 @@ export default function ClientOrdersPage() {
           </div>
           
           <div className="flex gap-2">
-            {/* Filters Dropdown */}
-            <div className="relative filters-dropdown">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="bg-sidebar border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent"
-                onClick={() => setFiltersOpen(!filtersOpen)}
-              >
-                <Filter className="w-4 h-4 mr-2" />
-                {t.common.filters}
-                {Object.keys(selectedFilters).length > 0 && (
-                  <span className="ml-2 bg-yellow-500 text-black text-xs px-1.5 py-0.5 rounded-full">
-                    {Object.keys(selectedFilters).length}
-                  </span>
-                )}
-                <ChevronDown className="w-4 h-4 ml-1" />
-              </Button>
-              
-              {filtersOpen && (
-                <div 
-                  className="absolute top-full mt-1 w-64 bg-sidebar border-sidebar-border rounded-lg shadow-lg z-50 p-4 filters-dropdown"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="flex justify-between items-center mb-3">
-                    <h3 className="font-medium text-sidebar-foreground">{t.common.filters}</h3>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setFiltersOpen(false);
-                      }}
-                      className="text-sidebar-foreground hover:bg-sidebar-accent"
-                    >
-                      <X className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-sm text-sidebar-foreground mb-1 block">Статус</label>
-                      <select 
-                        className="w-full bg-sidebar border-sidebar-border text-sidebar-foreground rounded px-2 py-1 text-sm"
-                        value={selectedFilters.status || ""}
-                        onChange={(e) => setSelectedFilters(prev => ({
-                          ...prev,
-                          status: e.target.value || undefined
-                        }))}
-                      >
-                        <option value="">Все статусы</option>
-                        <option value="delivered">Доставлен</option>
-                        <option value="in_transit">В пути</option>
-                        <option value="pending">Ожидает</option>
-                      </select>
-                    </div>
-                    
-                    <div>
-                      <label className="text-sm text-sidebar-foreground mb-1 block">Тип доставки</label>
-                      <select 
-                        className="w-full bg-sidebar border-sidebar-border text-sidebar-foreground rounded px-2 py-1 text-sm"
-                        value={selectedFilters.deliveryType || ""}
-                        onChange={(e) => setSelectedFilters(prev => ({
-                          ...prev,
-                          deliveryType: e.target.value || undefined
-                        }))}
-                      >
-                        <option value="">Все типы</option>
-                        <option value="Грузовик">Грузовик</option>
-                        <option value="Самолет">Самолет</option>
-                        <option value="Море">Море</option>
-                      </select>
-                    </div>
-                    
-                    <div>
-                      <label className="text-sm text-sidebar-foreground mb-1 block">Период</label>
-                      <select 
-                        className="w-full bg-sidebar border-sidebar-border text-sidebar-foreground rounded px-2 py-1 text-sm"
-                        value={selectedFilters.dateRange || ""}
-                        onChange={(e) => setSelectedFilters(prev => ({
-                          ...prev,
-                          dateRange: e.target.value || undefined
-                        }))}
-                      >
-                        <option value="">Все время</option>
-                        <option value="today">Сегодня</option>
-                        <option value="week">Неделя</option>
-                        <option value="month">Месяц</option>
-                      </select>
-                    </div>
-                    
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedFilters({});
-                      }}
-                      className="w-full text-sidebar-foreground border-sidebar-border hover:bg-sidebar-accent"
-                    >
-                      Сбросить фильтры
-                    </Button>
-                  </div>
-                </div>
+            {/* Filters Button */}
+            <Button 
+              variant={showFilters ? "default" : "outline"} 
+              size="sm" 
+              className="bg-sidebar border-sidebar-border text-sidebar-foreground hover:bg-sidebar-accent"
+              onClick={toggleFilters}
+            >
+              <Filter className="w-4 h-4 mr-2" />
+              {t.common.filters}
+              {Object.keys(filters).filter(key => filters[key as keyof typeof filters]).length > 0 && (
+                <span className="ml-2 bg-yellow-500 text-black text-xs px-1.5 py-0.5 rounded-full">
+                  {Object.keys(filters).filter(key => filters[key as keyof typeof filters]).length}
+                </span>
               )}
-            </div>
+            </Button>
             
             {/* Sort Dropdown */}
             <div className="relative sort-dropdown">
@@ -529,6 +541,7 @@ export default function ClientOrdersPage() {
             <div className="text-sm text-neutral-400">{t.common.noOrders}</div>
           </Card>
         )}
+        </div>
       </div>
     </div>
   );

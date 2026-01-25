@@ -19,12 +19,13 @@ import {
   SidebarTrigger,
 } from "@/shared/ui/sidebar";
 
-import { AppSidebar } from "@/components/app-sidebar";
+import { ClientAppSidebar } from "@/components/client-app-sidebar";
 import { useT } from "@/shared/i18n/react";
 
-export default function ClientLayout({ children }: { children: React.ReactNode }) {
+function ClientLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const t = useT();
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
 
   const getBreadcrumbItems = () => {
     const segments = pathname.split("/").filter(Boolean);
@@ -45,8 +46,8 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   const breadcrumbItems = getBreadcrumbItems();
 
   return (
-    <SidebarProvider>
-      <AppSidebar />
+    <SidebarProvider defaultOpen={sidebarOpen}>
+      <ClientAppSidebar />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex items-center gap-2 px-4">
@@ -83,4 +84,8 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
       </SidebarInset>
     </SidebarProvider>
   );
+}
+
+export default function ClientLayout({ children }: { children: React.ReactNode }) {
+  return <ClientLayoutContent>{children}</ClientLayoutContent>;
 }
